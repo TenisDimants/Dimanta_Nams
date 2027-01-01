@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Meditative Sound Bath Studio — Full Chakra Set</title>
+
+  <!-- iPhone / iPad Full-Screen Web App (PWA) Configuration -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Sound Bath" />
+  <meta name="theme-color" content="#f2f3f5" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%2318181b'/%3E%3Ccircle cx='256' cy='256' r='195' fill='%23c3a46e' stroke='%23e4cfa3' stroke-width='12'/%3E%3Cellipse cx='256' cy='256' rx='46' ry='58' fill='%23ebd8b0' stroke='%236e542e' stroke-width='6'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg-stage: #f2f3f5;
+      --bg-card: #ffffff;
+      --text-main: #1f2328;
+      --text-muted: #59636e;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #dfe3e8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      overscroll-behavior: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-stage);
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-x: hidden;
+      padding-top: env(safe-area-inset-top);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    .stage-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 12px;
+      position: relative;
+    }
+
+    .studio-canvas {
+      width: 100%;
+      max-width: 1180px;
+      aspect-ratio: 16 / 8.8;
+      min-height: 360px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    svg#stage-svg {
+      width: 100%;
+      height: 100%;
+      max-height: 72vh;
+      overflow: visible;
+      touch-action: none;
+    }
+
+    .bowl-group {
+      cursor: pointer;
+      transition: transform 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .bowl-group:active,
+    .bowl-group.is-held {
+      transform: scale(0.985);
+    }
+
+    .bowl-rim-arc {
+      fill: none;
+      stroke: #2563eb;
+      stroke-width: 3.4;
+      stroke-linecap: round;
+      pointer-events: none;
+      filter: drop-shadow(0 0 5px rgba(59, 130, 246, 0.7));
+    }
+
+    .bowl-mallet-tip {
+      fill: #60a5fa;
+      stroke: #ffffff;
+      stroke-width: 1.3;
+      pointer-events: none;
+      filter: drop-shadow(0 0 6px rgba(37, 99, 235, 0.9));
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .tone-field {
+      cursor: pointer;
+      transition: filter 0.12s ease;
+    }
+
+    .tone-field:hover {
+      filter: brightness(1.06);
+    }
+
+    .handpan-shell {
+      cursor: pointer;
+    }
+
+    .chime-bar {
+      cursor: pointer;
+      transition: transform 0.14s ease, filter 0.14s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .chime-bar:hover {
+      filter: brightness(1.08);
+    }
+
+    .chime-bar.is-struck {
+      animation: chimeSway 1.1s ease-out;
+    }
+
+    @keyframes chimeSway {
+      0% { transform: translateY(0px); filter: brightness(1.25); }
+      20% { transform: translateY(1.8px); }
+      45% { transform: translateY(-1.2px); }
+      70% { transform: translateY(0.6px); }
+      100% { transform: translateY(0px); filter: brightness(1); }
+    }
+
+    .note-label {
+      font-size: 13px;
+      font-weight: 600;
+      fill: #2d2318;
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .bowl-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      fill: #475569;
+      pointer-events: none;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    @keyframes blueRippleExpand {
+      0% { r: 18; opacity: 0.65; stroke-width: 2; }
+      100% { r: 108; opacity: 0; stroke-width: 0.5; }
+    }
+
+    @keyframes handpanPulse {
+      0% { opacity: 0.75; transform: scale(0.92); }
+      100% { opacity: 0; transform: scale(1.38); }
+    }
+
+    .blue-ripple {
+      fill: none;
+      stroke: #3b82f6;
+      pointer-events: none;
+      animation: blueRippleExpand 2.4s cubic-bezier(0.16, 0.84, 0.44, 1) forwards;
+    }
+
+    .handpan-ripple {
+      fill: none;
+      stroke: rgba(255, 232, 185, 0.85);
+      stroke-width: 2;
+      pointer-events: none;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: handpanPulse 0.85s ease-out forwards;
+    }
+
+    .knock-ripple {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.7);
+      stroke-width: 1.5;
+      pointer-events: none;
+      animation: knockExpand 0.45s ease-out forwards;
+    }
+
+    @keyframes knockExpand {
+      0% { r: 4; opacity: 0.8; }
+      100% { r: 26; opacity: 0; }
+    }
+
+    .chime-sparkle {
+      fill: none;
+      stroke: rgba(245, 184, 46, 0.85);
+      stroke-width: 1.6;
+      pointer-events: none;
+      animation: chimeSparkleFade 0.9s ease-out forwards;
+    }
+
+    @keyframes chimeSparkleFade {
+      0% { r: 4; opacity: 0.9; }
+      100% { r: 30; opacity: 0; }
+    }
+
+    /* Bottom Control Dock with iPhone Home Bar Safe-Area */
+    .control-dock {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 12px 24px calc(14px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.03);
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .control-row.generative-row {
+      padding-bottom: 10px;
+      border-bottom: 1px solid #eef0f3;
+      justify-content: flex-start;
+      gap: 24px;
+    }
+
+    .play-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 9px 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease, box-shadow 0.18s ease;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);
+      min-width: 136px;
+      justify-content: center;
+    }
+
+    .play-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .play-btn:active {
+      transform: scale(0.98);
+    }
+
+    .play-btn.is-playing {
+      background: #0f172a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .control-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    select {
+      appearance: none;
+      -webkit-appearance: none;
+      background: #f8f9fa url("data:image/svg+xml;utf8,<svg fill='%23333' height='20' viewBox='0 0 24 24' width='20' xmlns='http://w3.org'><path d='M7 10l5 5 5-5z'/></svg>") no-repeat right 10px center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 34px 7px 12px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-main);
+      cursor: pointer;
+      min-width: 205px;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 118px;
+      height: 5px;
+      background: #dce1e7;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(37, 99, 235, 0.4);
+    }
+
+    .slider-value {
+      font-size: 12.5px;
+      font-weight: 600;
+      min-width: 34px;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 38px;
+      height: 20px;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider-toggle {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #d1d5db;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider-toggle:before {
+      position: absolute;
+      content: "";
+      height: 14px;
+      width: 14px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    input:checked + .slider-toggle {
+      background-color: var(--accent);
+    }
+
+    input:checked + .slider-toggle:before {
+      transform: translateX(18px);
+    }
+
+    @media (max-width: 880px) {
+      .studio-canvas {
+        aspect-ratio: 16 / 11;
+        min-height: 280px;
+      }
+      .control-dock {
+        padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+        gap: 10px;
+      }
+      .control-row,
+      .control-row.generative-row {
+        justify-content: center;
+        gap: 12px;
+      }
+      select {
+        min-width: 185px;
+      }
+      input[type="range"] {
+        width: 96px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="stage-wrapper">
+    <div class="studio-canvas">
+      <svg id="stage-svg" viewBox="0 0 1120 560" xmlns="http://w3.org">
+        <defs>
+          <radialGradient id="handpanShellGrad" cx="44%" cy="40%" r="58%">
+            <stop offset="0%" stop-color="#e4cfa3" />
+            <stop offset="38%" stop-color="#c3a46e" />
+            <stop offset="76%" stop-color="#967746" />
+            <stop offset="100%" stop-color="#6e542e" />
+          </radialGradient>
+
+          <radialGradient id="shoulderRingGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="58%" stop-color="#8b6c3d" stop-opacity="0.18" />
+            <stop offset="82%" stop-color="#5d4523" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#d8be8c" stop-opacity="0.15" />
+          </radialGradient>
+
+          <radialGradient id="toneFieldGrad" cx="42%" cy="36%" r="62%">
+            <stop offset="0%" stop-color="#ebd8b0" />
+            <stop offset="55%" stop-color="#b89862" />
+            <stop offset="88%" stop-color="#7c5f34" />
+            <stop offset="100%" stop-color="#584120" />
+          </radialGradient>
+
+          <radialGradient id="dimpleGrad" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#f3e5c5" />
+            <stop offset="60%" stop-color="#b6955e" />
+            <stop offset="100%" stop-color="#6b5029" />
+          </radialGradient>
+
+          <pattern id="braidedRimPattern" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+            <rect width="10" height="10" fill="#18181b" />
+            <path d="M0 5 L10 5 M5 0 L5 10" stroke="#323238" stroke-width="2.2" />
+            <circle cx="2.5" cy="2.5" r="1.2" fill="#09090b" />
+            <circle cx="7.5" cy="7.5" r="1.2" fill="#27272a" />
+          </pattern>
+
+          <linearGradient id="bowlBodyGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#e3e7ed" />
+            <stop offset="28%" stop-color="#ffffff" />
+            <stop offset="72%" stop-color="#f7f9fc" />
+            <stop offset="100%" stop-color="#d5dbe4" />
+          </linearGradient>
+
+          <linearGradient id="bowlInnerGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#cfd6e0" />
+            <stop offset="65%" stop-color="#eef1f6" />
+            <stop offset="100%" stop-color="#ffffff" />
+          </linearGradient>
+
+          <linearGradient id="walnutWoodGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#9e643b" />
+            <stop offset="50%" stop-color="#7c4a27" />
+            <stop offset="100%" stop-color="#583218" />
+          </linearGradient>
+
+          <linearGradient id="goldTubeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#f6cf55" />
+            <stop offset="30%" stop-color="#fde588" />
+            <stop offset="68%" stop-color="#d99f1e" />
+            <stop offset="100%" stop-color="#a8740c" />
+          </linearGradient>
+
+          <radialGradient id="floorShadow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#0f172a" stop-opacity="0.18" />
+            <stop offset="70%" stop-color="#0f172a" stop-opacity="0.06" />
+            <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <g id="ripple-layer"></g>
+
+        <!-- LEFT: Straight, Symmetrical 9-Bar Golden Meditation Chime -->
+        <g id="chime-layer" transform="translate(135, 280)">
+          <ellipse cx="0" cy="238" rx="64" ry="12" fill="url(#floorShadow)" />
+          <path d="M -24 -225 L -62 -152 M 24 -225 L 62 -152" stroke="#1f2328" stroke-width="2.4" stroke-linecap="round" />
+          <rect x="-28" y="-229" width="56" height="7" rx="3.5" fill="url(#walnutWoodGrad)" stroke="#4a2811" stroke-width="0.9" />
+          <line x1="-66" y1="-148" x2="-34" y2="150" stroke="#22252a" stroke-width="1.5" />
+          <line x1="66" y1="-148" x2="34" y2="150" stroke="#22252a" stroke-width="1.5" />
+          <rect x="-94" y="-157" width="188" height="14" rx="5" fill="url(#walnutWoodGrad)" stroke="#4a2811" stroke-width="1.1" />
+          <circle cx="0" cy="-150" r="5.5" fill="none" stroke="rgba(255, 224, 185, 0.35)" stroke-width="1" />
+          <g id="chime-bars-container"></g>
+          <rect x="-46" y="147" width="92" height="14" rx="5" fill="url(#walnutWoodGrad)" stroke="#4a2811" stroke-width="1.1" />
+          <path d="M -28 161 L -16 218 M 28 161 L 16 218" stroke="#1f2328" stroke-width="2.2" stroke-linecap="round" />
+          <rect x="-22" y="216" width="44" height="6.5" rx="3.2" fill="url(#walnutWoodGrad)" stroke="#4a2811" stroke-width="0.9" />
+          <g id="chime-fx-layer" pointer-events="none"></g>
+        </g>
+
+        <!-- CENTER: Unbranded Golden-Bronze Handpan -->
+        <g id="handpan-layer" transform="translate(505, 280)">
+          <circle cx="0" cy="10" r="236" fill="url(#floorShadow)" />
+          <circle cx="0" cy="0" r="228" fill="url(#braidedRimPattern)" stroke="#111113" stroke-width="2" />
+          <circle id="handpan-body" class="handpan-shell" cx="0" cy="0" r="216" fill="url(#handpanShellGrad)" stroke="#5b4321" stroke-width="1.5" />
+          <circle cx="0" cy="0" r="198" fill="none" stroke="rgba(255, 240, 205, 0.22)" stroke-width="1" pointer-events="none" />
+          <circle cx="0" cy="0" r="96" fill="url(#shoulderRingGrad)" pointer-events="none" />
+          <g id="shoulder-dots" pointer-events="none"></g>
+          <g id="tone-fields-container"></g>
+          <g id="handpan-fx-layer" pointer-events="none"></g>
+        </g>
+
+        <!-- RIGHT: Full 7-Bowl Rounder Frosted White Chakra Set (C, D, E, F, G, A, B — Largest to Smallest) -->
+        <g id="bowls-layer"></g>
+      </svg>
+    </div>
+  </main>
+
+  <footer class="control-dock">
+    <!-- Top Row: Generative Sound Bath Player & Per-Instrument Frequency Sliders -->
+    <div class="control-row generative-row">
+      <button type="button" id="gen-play-btn" class="play-btn" aria-pressed="false">
+        <span id="gen-play-icon">▶</span>
+        <span id="gen-play-text">Play Flow</span>
+      </button>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label class="control-label" for="gen-handpan-slider">Handpan rate</label>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="gen-handpan-slider" min="0" max="100" value="22" />
+          <span class="slider-value" id="gen-handpan-display">22%</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label class="control-label" for="gen-bowls-slider">Bowls rate</label>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="gen-bowls-slider" min="0" max="100" value="50" />
+          <span class="slider-value" id="gen-bowls-display">50%</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label class="control-label" for="gen-chime-slider">Chime rate</label>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="gen-chime-slider" min="0" max="100" value="5" />
+          <span class="slider-value" id="gen-chime-display">5%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Scale Preset, Reverb & Ambient Soundscapes -->
+    <div class="control-row">
+      <div class="control-group">
+        <label class="control-label" for="preset-select">Scale preset</label>
+        <select id="preset-select">
+          <option value="chakra432" selected>432hz Chakra</option>
+          <option value="ravMoon">F Minor Pentatonic (RAV Moon Ariumi)</option>
+          <option value="lydian">C Lydian Dream</option>
+          <option value="solfeggio">Solfeggio Sacred</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <label class="control-label" for="reverb-slider">Reverb</label>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="reverb-slider" min="0" max="100" value="55" />
+          <span class="slider-value" id="reverb-display">55%</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Ambient drone</span>
+          <label class="switch">
+            <input type="checkbox" id="drone-toggle" />
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="drone-slider" min="0" max="100" value="55" aria-label="Ambient drone volume" />
+          <span class="slider-value" id="drone-display">55%</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Rain</span>
+          <label class="switch">
+            <input type="checkbox" id="rain-toggle" />
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="rain-slider" min="0" max="100" value="55" aria-label="Rain volume" />
+          <span class="slider-value" id="rain-display">55%</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">Birds</span>
+          <label class="switch">
+            <input type="checkbox" id="birds-toggle" />
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+        <div class="slider-row">
+          <input type="range" id="birds-slider" min="0" max="100" value="55" aria-label="Birds volume" />
+          <span class="slider-value" id="birds-display">55%</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // Register Offline Service Worker for iPhone Home Screen App
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch(() => {});
+        });
+      }
+
+      const R432 = 432 / 440;
+
+      const BOWL_LAYOUT = [
+        { id: "b1", cx: 830,  cy: 112, width: 122, height: 84 },
+        { id: "b2", cx: 990,  cy: 112, width: 114, height: 78 },
+        { id: "b3", cx: 830,  cy: 242, width: 107, height: 73 },
+        { id: "b4", cx: 990,  cy: 242, width: 100, height: 68 },
+        { id: "b5", cx: 830,  cy: 365, width: 93,  height: 63 },
+        { id: "b6", cx: 990,  cy: 365, width: 86,  height: 58 },
+        { id: "b7", cx: 910,  cy: 472, width: 79,  height: 53 }
+      ];
+
+      function buildBowls(notes) {
+        return BOWL_LAYOUT.map((slot, idx) => ({
+          ...slot,
+          label: notes[idx].label,
+          freq: notes[idx].freq
+        }));
+      }
+
+      function buildHandpanFields(notes) {
+        return [
+          { id: "ding", label: notes[0], freq: notes[1],  x: 0,    y: 0,    rx: 46,   ry: 57,   rot: 0,    dimpleRx: 22,   dimpleRy: 28,   isDing: true },
+          { id: "n1",   label: notes[2], freq: notes[3],  x: 68,   y: 142,  rx: 38.5, ry: 46.5, rot: -24,  dimpleRx: 16.5, dimpleRy: 20 },
+          { id: "n2",   label: notes[4], freq: notes[5],  x: -68,  y: 142,  rx: 36.5, ry: 44,   rot: 24,   dimpleRx: 15.5, dimpleRy: 19 },
+          { id: "n3",   label: notes[6], freq: notes[7],  x: 138,  y: 52,   rx: 34.5, ry: 41.5, rot: -68,  dimpleRx: 14.5, dimpleRy: 18 },
+          { id: "n4",   label: notes[8], freq: notes[9],  x: -138, y: 52,   rx: 32.5, ry: 39,   rot: 68,   dimpleRx: 14,   dimpleRy: 17 },
+          { id: "n5",   label: notes[10],freq: notes[11], x: 136,  y: -58,  rx: 30.5, ry: 36.5, rot: -112, dimpleRx: 13,   dimpleRy: 16 },
+          { id: "n6",   label: notes[12],freq: notes[13], x: -136, y: -58,  rx: 28.5, ry: 34.5, rot: 112,  dimpleRx: 12,   dimpleRy: 15 },
+          { id: "n7",   label: notes[14],freq: notes[15], x: 65,   y: -144, rx: 27,   ry: 32.5, rot: -154, dimpleRx: 11.5, dimpleRy: 14 },
+          { id: "n8",   label: notes[16],freq: notes[17], x: -65,  y: -144, rx: 25.5, ry: 30.5, rot: 154,  dimpleRx: 10.8, dimpleRy: 13 }
+        ];
+      }
+
+      const PRESETS = {
+        chakra432: {
+          name: "432hz Chakra",
+          droneFreqs: [144.0, 216.0, 288.0],
+          handpan: buildHandpanFields([
+            "D3", 146.83 * R432,
+            "A3", 220.00 * R432,
+            "Bb3", 233.08 * R432,
+            "C4", 261.63 * R432,
+            "D4", 293.66 * R432,
+            "E4", 329.63 * R432,
+            "F4", 349.23 * R432,
+            "G4", 392.00 * R432,
+            "A4", 440.00 * R432
+          ]),
+          chimeFreqs: [
+            587.33 * R432,
+            659.25 * R432,
+            698.46 * R432,
+            880.00 * R432,
+            1046.50 * R432,
+            1174.66 * R432,
+            1318.51 * R432,
+            1396.91 * R432,
+            1760.00 * R432
+          ],
+          bowls: buildBowls([
+            { label: "C3", freq: 130.81 * R432 },
+            { label: "D3", freq: 146.83 * R432 },
+            { label: "E3", freq: 164.81 * R432 },
+            { label: "F3", freq: 174.61 * R432 },
+            { label: "G3", freq: 196.00 * R432 },
+            { label: "A3", freq: 220.00 * R432 },
+            { label: "B3", freq: 246.94 * R432 }
+          ])
+        },
+        ravMoon: {
+          name: "F Minor Pentatonic (RAV Moon Ariumi)",
+          droneFreqs: [87.31, 130.81, 174.61],
+          handpan: buildHandpanFields([
+            "F3",  174.61,
+            "Ab3", 207.65,
+            "Bb3", 233.08,
+            "C4",  261.63,
+            "Eb4", 311.13,
+            "F4",  349.23,
+            "Ab4", 415.30,
+            "Bb4", 466.16,
+            "C5",  523.25
+          ]),
+          chimeFreqs: [698.46, 830.61, 932.33, 1046.50, 1244.51, 1396.91, 1661.22, 1864.66, 2093.00],
+          bowls: buildBowls([
+            { label: "F3",  freq: 174.61 },
+            { label: "Ab3", freq: 207.65 },
+            { label: "Bb3", freq: 233.08 },
+            { label: "C4",  freq: 261.63 },
+            { label: "Eb4", freq: 311.13 },
+            { label: "F4",  freq: 349.23 },
+            { label: "Ab4", freq: 415.30 }
+          ])
+        },
+        lydian: {
+          name: "C Lydian Dream",
+          droneFreqs: [130.81, 196.00, 261.63],
+          handpan: buildHandpanFields([
+            "C3",  130.81,
+            "G3",  196.00,
+            "B3",  246.94,
+            "D4",  293.66,
+            "E4",  329.63,
+            "F#4", 369.99,
+            "G4",  392.00,
+            "A4",  440.00,
+            "B4",  493.88
+          ]),
+          chimeFreqs: [523.25, 659.25, 739.99, 783.99, 987.77, 1046.50, 1318.51, 1479.98, 1567.98],
+          bowls: buildBowls([
+            { label: "C3",  freq: 130.81 },
+            { label: "D3",  freq: 146.83 },
+            { label: "E3",  freq: 164.81 },
+            { label: "F#3", freq: 185.00 },
+            { label: "G3",  freq: 196.00 },
+            { label: "A3",  freq: 220.00 },
+            { label: "B3",  freq: 246.94 }
+          ])
+        },
+        solfeggio: {
+          name: "Solfeggio Sacred",
+          droneFreqs: [174.0, 264.0, 528.0],
+          handpan: buildHandpanFields([
+            "174", 174.0,
+            "285", 285.0,
+            "396", 396.0,
+            "417", 417.0,
+            "528", 528.0,
+            "639", 639.0,
+            "741", 741.0,
+            "852", 852.0,
+            "963", 963.0
+          ]),
+          chimeFreqs: [396.0, 417.0, 528.0, 639.0, 741.0, 852.0, 963.0, 1056.0, 1278.0],
+          bowls: buildBowls([
+            { label: "396", freq: 198.0 },
+            { label: "417", freq: 208.5 },
+            { label: "528", freq: 264.0 },
+            { label: "639", freq: 319.5 },
+            { label: "741", freq: 370.5 },
+            { label: "852", freq: 426.0 },
+            { label: "963", freq: 481.5 }
+          ])
+        }
+      };
+
+      let currentPresetKey = "chakra432";
+      let reverbAmount = 0.55;
+      let droneVolume = 0.55;
+      let rainVolume = 0.55;
+      let birdsVolume = 0.55;
+
+      let genHandpanRate = 0.22;
+      let genBowlsRate = 0.50;
+      let genChimeRate = 0.05;
+
+      let audioCtx = null;
+      let masterGain = null;
+      let dryBus = null;
+      let wetBus = null;
+      let convolver = null;
+      let droneNodes = null;
+      let rainNodes = null;
+      let birdsState = null;
+
+      const activeBowls = new Map();
+      const bowlRimAnimations = new Map();
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AudioContextClass();
+
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.85;
+
+          dryBus = audioCtx.createGain();
+          dryBus.gain.value = 1.0;
+
+          wetBus = audioCtx.createGain();
+          wetBus.gain.value = reverbAmount * 1.15;
+
+          convolver = audioCtx.createConvolver();
+          convolver.buffer = createImpulseResponse(3.8, 2.4);
+
+          dryBus.connect(masterGain);
+          convolver.connect(wetBus);
+          wetBus.connect(masterGain);
+          masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+      }
+
+      // iOS Safari / PWA first-touch audio unlock
+      ["touchstart", "pointerdown"].forEach(evt => {
+        window.addEventListener(evt, () => {
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+        }, { passive: true });
+      });
+
+      function createImpulseResponse(duration, decay) {
+        const rate = audioCtx.sampleRate;
+        const length = Math.floor(rate * duration);
+        const impulse = audioCtx.createBuffer(2, length, rate);
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          for (let i = 0; i < length; i++) {
+            const t = i / length;
+            data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, decay);
+          }
+        }
+        return impulse;
+      }
+
+      function holdParam(param, time) {
+        if (typeof param.cancelAndHoldAtTime === "function") {
+          param.cancelAndHoldAtTime(time);
+        } else {
+          param.cancelScheduledValues(time);
+          param.setValueAtTime(param.value, time);
+        }
+      }
+
+      function playHandpanNote(freq, velocity = 1.0) {
+        initAudio();
+        const now = audioCtx.currentTime;
+
+        const noteOut = audioCtx.createGain();
+        noteOut.gain.setValueAtTime(0.0001, now);
+        noteOut.gain.linearRampToValueAtTime(0.42 * velocity, now + 0.008);
+        noteOut.gain.exponentialRampToValueAtTime(0.0008, now + 3.6);
+        noteOut.connect(dryBus);
+        noteOut.connect(convolver);
+
+        const partials = [
+          { ratio: 1.0,  gain: 0.65, decay: 3.4, pitchDrop: 1.012 },
+          { ratio: 2.0,  gain: 0.34, decay: 2.3, pitchDrop: 1.008 },
+          { ratio: 2.98, gain: 0.14, decay: 1.4, pitchDrop: 1.004 }
+        ];
+
+        partials.forEach(p => {
+          const osc = audioCtx.createOscillator();
+          const pGain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq * p.ratio * p.pitchDrop, now);
+          osc.frequency.exponentialRampToValueAtTime(freq * p.ratio, now + 0.045);
+
+          pGain.gain.setValueAtTime(0.0001, now);
+          pGain.gain.linearRampToValueAtTime(p.gain, now + 0.006);
+          pGain.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+
+          osc.connect(pGain);
+          pGain.connect(noteOut);
+          osc.start(now);
+          osc.stop(now + p.decay + 0.05);
+        });
+
+        const clickBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.025), audioCtx.sampleRate);
+        const clickData = clickBuf.getChannelData(0);
+        for (let i = 0; i < clickData.length; i++) {
+          clickData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (clickData.length * 0.22));
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = clickBuf;
+
+        const bp = audioCtx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = Math.min(freq * 3.5, 1600);
+        bp.Q.value = 1.8;
+
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(0.28 * velocity, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.024);
+
+        noise.connect(bp);
+        bp.connect(nGain);
+        nGain.connect(noteOut);
+        noise.start(now);
+
+        const shimmerFilter = audioCtx.createBiquadFilter();
+        shimmerFilter.type = "highpass";
+        shimmerFilter.frequency.value = Math.max(freq * 1.9, 520);
+
+        const shimmerGain = audioCtx.createGain();
+        shimmerGain.gain.setValueAtTime(0.0001, now);
+        shimmerGain.gain.linearRampToValueAtTime(0.075 * velocity, now + 0.14);
+        shimmerGain.gain.exponentialRampToValueAtTime(0.0001, now + 3.2);
+
+        shimmerFilter.connect(shimmerGain);
+        shimmerGain.connect(convolver);
+
+        [2.004, 3.01, 4.02].forEach((mult, idx) => {
+          const sOsc = audioCtx.createOscillator();
+          const sPartial = audioCtx.createGain();
+          sOsc.type = "sine";
+          sOsc.frequency.value = freq * mult;
+          sPartial.gain.value = 0.45 / (idx + 1);
+          sOsc.connect(sPartial);
+          sPartial.connect(shimmerFilter);
+          sOsc.start(now);
+          sOsc.stop(now + 3.3);
+        });
+      }
+
+      function playShellKnock(clickX, clickY, velocity = 1.0) {
+        initAudio();
+        const now = audioCtx.currentTime;
+        const preset = PRESETS[currentPresetKey];
+
+        const knockDry = audioCtx.createGain();
+        knockDry.gain.value = 0.56 * velocity;
+        knockDry.connect(dryBus);
+
+        const knockWet = audioCtx.createGain();
+        knockWet.gain.value = 0.28 * velocity;
+        knockWet.connect(convolver);
+
+        const len = Math.floor(audioCtx.sampleRate * 0.036);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.16));
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = "highpass";
+        hp.frequency.value = 880;
+
+        const impactGain = audioCtx.createGain();
+        impactGain.gain.setValueAtTime(0.46, now);
+        impactGain.gain.exponentialRampToValueAtTime(0.001, now + 0.034);
+
+        src.connect(hp);
+        hp.connect(impactGain);
+        impactGain.connect(knockDry);
+        impactGain.connect(knockWet);
+        src.start(now);
+
+        const shellModes = [
+          { freq: 1180, amp: 0.22, decay: 0.042 },
+          { freq: 1890, amp: 0.16, decay: 0.032 },
+          { freq: 2740, amp: 0.11, decay: 0.024 }
+        ];
+
+        shellModes.forEach(m => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(m.freq * 1.03, now);
+          osc.frequency.exponentialRampToValueAtTime(m.freq, now + 0.015);
+
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(m.amp, now + 0.002);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + m.decay);
+
+          osc.connect(g);
+          g.connect(knockDry);
+          g.connect(knockWet);
+          osc.start(now);
+          osc.stop(now + m.decay + 0.01);
+        });
+
+        const distances = preset.handpan
+          .map(tf => ({ tf, dist: Math.hypot(clickX - tf.x, clickY - tf.y) }))
+          .sort((a, b) => a.dist - b.dist);
+
+        distances.slice(0, 2).forEach(({ tf, dist }) => {
+          const proximity = Math.max(0, 1 - dist / 160);
+          if (proximity > 0.05) {
+            const symGain = audioCtx.createGain();
+            const amp = Math.pow(proximity, 1.35) * 0.15 * velocity;
+            symGain.gain.setValueAtTime(0.0001, now);
+            symGain.gain.linearRampToValueAtTime(amp, now + 0.012);
+            symGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.35);
+
+            const symFund = audioCtx.createOscillator();
+            symFund.type = "sine";
+            symFund.frequency.value = tf.freq;
+
+            const symOct = audioCtx.createOscillator();
+            const symOctGain = audioCtx.createGain();
+            symOct.type = "sine";
+            symOct.frequency.value = tf.freq * 2;
+            symOctGain.gain.value = 0.34;
+
+            symFund.connect(symGain);
+            symOct.connect(symOctGain);
+            symOctGain.connect(symGain);
+
+            symGain.connect(dryBus);
+            symGain.connect(convolver);
+
+            symFund.start(now);
+            symOct.start(now);
+            symFund.stop(now + 1.4);
+            symOct.stop(now + 1.4);
+          }
+        });
+      }
+
+      function playChimeBar(freq) {
+        initAudio();
+        const now = audioCtx.currentTime;
+
+        const chimeOut = audioCtx.createGain();
+        chimeOut.gain.setValueAtTime(0.0001, now);
+        chimeOut.gain.linearRampToValueAtTime(0.24, now + 0.004);
+        chimeOut.gain.exponentialRampToValueAtTime(0.0001, now + 4.4);
+        chimeOut.connect(dryBus);
+        chimeOut.connect(convolver);
+
+        const modes = [
+          { ratio: 1.0,   amp: 0.72, decay: 4.3 },
+          { ratio: 1.003, amp: 0.35, decay: 4.1 },
+          { ratio: 2.756, amp: 0.22, decay: 1.6 },
+          { ratio: 5.40,  amp: 0.07, decay: 0.35 }
+        ];
+
+        modes.forEach(m => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq * m.ratio;
+
+          g.gain.setValueAtTime(0.0001, now);
+          g.gain.linearRampToValueAtTime(m.amp, now + 0.003);
+          g.gain.exponentialRampToValueAtTime(0.0001, now + m.decay);
+
+          osc.connect(g);
+          g.connect(chimeOut);
+          osc.start(now);
+          osc.stop(now + m.decay + 0.05);
+        });
+      }
+
+      function animateBowlRimMallet(bowlId, isCharging) {
+        const arc = document.querySelector(`.bowl-rim-arc[data-bowl-id="${bowlId}"]`);
+        const tip = document.querySelector(`.bowl-mallet-tip[data-bowl-id="${bowlId}"]`);
+        if (!arc || !tip) return;
+
+        if (bowlRimAnimations.has(bowlId)) {
+          cancelAnimationFrame(bowlRimAnimations.get(bowlId));
+        }
+
+        const perimeter = Number(arc.getAttribute("data-perimeter"));
+        const cx = Number(arc.getAttribute("data-cx"));
+        const topY = Number(arc.getAttribute("data-topy"));
+        const rx = Number(arc.getAttribute("data-rx"));
+        const ry = Number(arc.getAttribute("data-ry"));
+
+        let currentProgress = Number(arc.getAttribute("data-progress") || 0);
+        let lastTime = performance.now();
+
+        tip.style.opacity = isCharging ? "1" : "0";
+
+        function step(now) {
+          const dt = (now - lastTime) / 1000;
+          lastTime = now;
+
+          if (isCharging) {
+            currentProgress = Math.min(1, currentProgress + dt / 4.2);
+          } else {
+            currentProgress = Math.max(0, currentProgress - dt / 1.4);
+          }
+
+          arc.setAttribute("data-progress", currentProgress.toFixed(4));
+          const dashOffset = perimeter * (1 - currentProgress);
+          arc.setAttribute("stroke-dashoffset", dashOffset.toFixed(2));
+          arc.style.opacity = currentProgress > 0.005 ? "1" : "0";
+
+          const angle = -Math.PI / 2 + currentProgress * Math.PI * 2;
+          const tipX = cx + rx * Math.cos(angle);
+          const tipY = topY + ry * Math.sin(angle);
+          tip.setAttribute("cx", tipX.toFixed(2));
+          tip.setAttribute("cy", tipY.toFixed(2));
+
+          if ((isCharging && currentProgress < 1) || (!isCharging && currentProgress > 0)) {
+            bowlRimAnimations.set(bowlId, requestAnimationFrame(step));
+          } else {
+            bowlRimAnimations.delete(bowlId);
+          }
+        }
+
+        bowlRimAnimations.set(bowlId, requestAnimationFrame(step));
+      }
+
+      function startBowlHold(bowl) {
+        initAudio();
+        const now = audioCtx.currentTime;
+
+        if (activeBowls.has(bowl.id)) {
+          releaseBowlHold(bowl.id, true);
+        }
+
+        const groupEl = document.querySelector(`.bowl-group[data-bowl-id="${bowl.id}"]`);
+        if (groupEl) groupEl.classList.add("is-held");
+        animateBowlRimMallet(bowl.id, true);
+
+        const voiceGain = audioCtx.createGain();
+        voiceGain.gain.setValueAtTime(0.0001, now);
+        voiceGain.gain.linearRampToValueAtTime(0.16, now + 0.07);
+        voiceGain.gain.linearRampToValueAtTime(0.45, now + 1.55);
+
+        voiceGain.connect(dryBus);
+        voiceGain.connect(convolver);
+
+        const oscFund1 = audioCtx.createOscillator();
+        const oscFund2 = audioCtx.createOscillator();
+        const fundMix = audioCtx.createGain();
+        fundMix.gain.value = 0.62;
+
+        oscFund1.type = "sine";
+        oscFund2.type = "sine";
+        oscFund1.frequency.value = bowl.freq;
+        oscFund2.frequency.value = bowl.freq + 0.45;
+
+        oscFund1.connect(fundMix);
+        oscFund2.connect(fundMix);
+        fundMix.connect(voiceGain);
+
+        const upperGain = audioCtx.createGain();
+        upperGain.gain.setValueAtTime(0.008, now);
+        upperGain.gain.linearRampToValueAtTime(0.075, now + 1.1);
+        upperGain.gain.linearRampToValueAtTime(0.36, now + 4.2);
+        upperGain.connect(voiceGain);
+
+        const upperOscs = [
+          { mult: 2.0, amp: 0.52 },
+          { mult: 3.0, amp: 0.34 },
+          { mult: 4.0, amp: 0.22 },
+          { mult: 5.0, amp: 0.14 }
+        ].map(h => {
+          const o = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          o.type = "sine";
+          o.frequency.value = bowl.freq * h.mult;
+          g.gain.value = h.amp;
+          o.connect(g);
+          g.connect(upperGain);
+          o.start(now);
+          return o;
+        });
+
+        oscFund1.start(now);
+        oscFund2.start(now);
+
+        spawnBlueRipple(bowl.cx, bowl.cy);
+        const rippleInterval = setInterval(() => {
+          spawnBlueRipple(bowl.cx, bowl.cy);
+        }, 1150);
+
+        activeBowls.set(bowl.id, {
+          startTime: now,
+          voiceGain,
+          upperGain,
+          oscs: [oscFund1, oscFund2, ...upperOscs],
+          rippleInterval
+        });
+      }
+
+      function releaseBowlHold(bowlId, fastFade = false) {
+        const groupEl = document.querySelector(`.bowl-group[data-bowl-id="${bowlId}"]`);
+        if (groupEl) groupEl.classList.remove("is-held");
+        const active = activeBowls.get(bowlId);
+        animateBowlRimMallet(bowlId, false);
+        if (!active || !audioCtx) return;
+
+        clearInterval(active.rippleInterval);
+        activeBowls.delete(bowlId);
+
+        const now = audioCtx.currentTime;
+        const holdDuration = now - active.startTime;
+        const isQuickTap = !fastFade && holdDuration < 0.24;
+
+        holdParam(active.voiceGain.gain, now);
+        holdParam(active.upperGain.gain, now);
+
+        const currentVoice = Math.max(active.voiceGain.gain.value, 0.001);
+        const currentUpper = Math.max(active.upperGain.gain.value, 0.0005);
+
+        if (isQuickTap) {
+          const tapPeak = Math.max(currentVoice, 0.26);
+          const tapTail = 15.5;
+          active.voiceGain.gain.linearRampToValueAtTime(tapPeak, now + 0.09);
+          active.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + tapTail);
+
+          active.upperGain.gain.linearRampToValueAtTime(Math.max(currentUpper, 0.045), now + 0.09);
+          active.upperGain.gain.exponentialRampToValueAtTime(0.0001, now + tapTail * 0.72);
+
+          active.oscs.forEach(o => {
+            try { o.stop(now + tapTail + 0.15); } catch (_) {}
+          });
+        } else {
+          const tail = fastFade ? 1.8 : 13.5;
+          active.voiceGain.gain.linearRampToValueAtTime(currentVoice * 
+0.96, now + 0.035);
+active.voiceGain.gain.exponentialRampToValueAtTime(0.0001, now + tail);
+active.upperGain.gain.linearRampToValueAtTime(currentUpper * 0.94, now + 0.035);
+active.upperGain.gain.exponentialRampToValueAtTime(0.0001, now + tail * 0.75);
+active.oscs.forEach(o => { try { o.stop(now + tail + 0.15); } catch (_) {} });
+}
+}
+// =========================================================
+// AMBIENT LAYERS: DRONE, RAIN, AND FOREST BIRDS
+// =========================================================
+function toggleDrone(enabled) {
+initAudio();
+const now = audioCtx.currentTime;
+if (!enabled) {
+if (droneNodes) {
+holdParam(droneNodes.gain.gain, now);
+droneNodes.gain.gain.linearRampToValueAtTime(0.0001, now + 1.8);
+const old = droneNodes;
+droneNodes = null;
+setTimeout(() => {
+old.oscs.forEach(o => { try { o.stop(); } catch (_) {} });
+}, 1900);
+}
+return;
+}
+if (droneNodes) toggleDrone(false);
+const freqs = PRESETS[currentPresetKey].droneFreqs;
+const dGain = audioCtx.createGain();
+dGain.gain.setValueAtTime(0.0001, now);
+dGain.gain.linearRampToValueAtTime(droneVolume * 0.26, now + 2.0);
+const lp = audioCtx.createBiquadFilter();
+lp.type = "lowpass";
+lp.frequency.value = 420;
+dGain.connect(lp);
+lp.connect(dryBus);
+lp.connect(convolver);
+const oscs = [];
+freqs.forEach((f, idx) => {
+const o1 = audioCtx.createOscillator();
+const o2 = audioCtx.createOscillator();
+const subGain = audioCtx.createGain();
+o1.type = "sine";
+o2.type = "triangle";
+o1.frequency.value = f;
+o2.frequency.value = f * 1.002;
+subGain.gain.value = idx === 0 ? 0.5 : 0.25;
+o1.connect(subGain);
+o2.connect(subGain);
+subGain.connect(dGain);
+o1.start(now);
+o2.start(now);
+oscs.push(o1, o2);
+});
+droneNodes = { gain: dGain, oscs };
+}
+function toggleRain(enabled) {
+initAudio();
+const now = audioCtx.currentTime;
+if (!enabled) {
+if (rainNodes) {
+holdParam(rainNodes.gain.gain, now);
+rainNodes.gain.gain.linearRampToValueAtTime(0.0001, now + 1.5);
+const old = rainNodes;
+rainNodes = null;
+setTimeout(() => {
+try { old.src.stop(); old.lfo.stop(); } catch (_) {}
+}, 1600);
+}
+return;
+}
+if (rainNodes) toggleRain(false);
+const bufSize = audioCtx.sampleRate * 6;
+const buffer = audioCtx.createBuffer(2, bufSize, audioCtx.sampleRate);
+for (let ch = 0; ch < 2; ch++) {
+const out = buffer.getChannelData(ch);
+let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+for (let i = 0; i < bufSize; i++) {
+const white = Math.random() * 2 - 1;
+b0 = 0.99886 * b0 + white * 0.0555179;
+b1 = 0.99332 * b1 + white * 0.0750759;
+b2 = 0.96900 * b2 + white * 0.1538520;
+b3 = 0.86650 * b3 + white * 0.3104856;
+b4 = 0.55000 * b4 + white * 0.5329522;
+b5 = -0.7616 * b5 - white * 0.0168980;
+out[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.04;
+b6 = white * 0.115926;
+}
+}
+const src = audioCtx.createBufferSource();
+src.buffer = buffer;
+src.loop = true;
+const hp = audioCtx.createBiquadFilter();
+hp.type = "highpass";
+hp.frequency.value = 320;
+const lp = audioCtx.createBiquadFilter();
+lp.type = "lowpass";
+lp.frequency.value = 3400;
+const lfo = audioCtx.createOscillator();
+const lfoGain = audioCtx.createGain();
+lfo.type = "sine";
+lfo.frequency.value = 0.09;
+lfoGain.gain.value = 650;
+lfo.connect(lfoGain);
+lfoGain.connect(lp.frequency);
+const rGain = audioCtx.createGain();
+rGain.gain.setValueAtTime(0.0001, now);
+rGain.gain.linearRampToValueAtTime(rainVolume * 0.42, now + 1.6);
+const rWet = audioCtx.createGain();
+rWet.gain.value = 0.35;
+src.connect(hp);
+hp.connect(lp);
+lp.connect(rGain);
+rGain.connect(dryBus);
+rGain.connect(rWet);
+rWet.connect(convolver);
+src.start(now);
+lfo.start(now);
+rainNodes = { src, lfo, gain: rGain };
+}
+function triggerBirdChirp(busGain) {
+if (!audioCtx || !busGain) return;
+const now = audioCtx.currentTime;
+const noteCount = 2 + Math.floor(Math.random() * 3);
+const baseFreq = 2100 + Math.random() * 1100;
+for (let n = 0; n < noteCount; n++) {
+const t0 = now + n * (0.14 + Math.random() * 0.09);
+const dur = 0.09 + Math.random() * 0.07;
+const fStart = baseFreq * (0.92 + Math.random() * 0.25);
+const fEnd = fStart * (Math.random() > 0.45 ? 1.24 : 0.82);
+const osc = audioCtx.createOscillator();
+const env = audioCtx.createGain();
+osc.type = "sine";
+osc.frequency.setValueAtTime(fStart, t0);
+osc.frequency.exponentialRampToValueAtTime(fEnd, t0 + dur);
+env.gain.setValueAtTime(0.0001, t0);
+env.gain.linearRampToValueAtTime(0.11 + Math.random() * 0.06, t0 + dur * 0.25);
+env.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+osc.connect(env); env.connect(busGain); osc.start(t0); osc.stop(t0 + dur + 0.02);
+}
+}
+function toggleBirds(enabled) {
+initAudio();
+const now = audioCtx.currentTime;
+if (!enabled) {
+if (birdsState) {
+clearTimeout(birdsState.timer);
+holdParam(birdsState.gain.gain, now);
+birdsState.gain.gain.linearRampToValueAtTime(0.0001, now + 1.2);
+birdsState = null;
+}
+return;
+}
+if (birdsState) toggleBirds(false);
+const bGain = audioCtx.createGain();
+bGain.gain.setValueAtTime(0.0001, now);
+bGain.gain.linearRampToValueAtTime(birdsVolume * 0.55, now + 0.8);
+const bWet = audioCtx.createGain();
+bWet.gain.value = 0.65;
+bGain.connect(dryBus);
+bGain.connect(bWet);
+bWet.connect(convolver);
+const state = { gain: bGain, timer: null };
+birdsState = state;
+triggerBirdChirp(bGain);
+function scheduleNext() {
+if (birdsState !== state) return;
+const delay = 2200 + Math.random() * 3600;
+state.timer = setTimeout(() => {
+if (birdsState !== state) return;
+triggerBirdChirp(bGain);
+scheduleNext();
+}, delay);
+}
+scheduleNext();
+}
+// =========================================================
+// GENERATIVE SOUND BATH ENGINE
+// - Handpan rate: 22% default
+// - Bowls rate: 50% default (excludes B-tuned bowls)
+// - Chime rate: 5% default
+// =========================================================
+let isGenPlaying = false;
+let genTimers = [];
+let genLastHandpanIdx = -1;
+let genLastBowlId = null;
+function clearGenTimers() {
+genTimers.forEach(id => clearTimeout(id));
+genTimers = [];
+}
+function scheduleGenHandpan() {
+if (!isGenPlaying) return;
+const rate = genHandpanRate;
+const delayMs = rate <= 0.005
+? 1200
+: (1600 + (1 - rate) * 4200) * (0.75 + Math.random() * 0.55);
+const tId = setTimeout(() => {
+if (!isGenPlaying) return;
+if (genHandpanRate > 0.005) {
+const preset = PRESETS[currentPresetKey];
+const fields = preset.handpan;
+if (Math.random() < 0.18) {
+const idxA = 1 + Math.floor(Math.random() * (fields.length - 1));
+const idxB = 1 + ((idxA + 1) % (fields.length - 1));
+const midX = (fields[idxA].x + fields[idxB].x) * 0.45;
+const midY = (fields[idxA].y + fields[idxB].y) * 0.45;
+playShellKnock(midX, midY, 0.72);
+spawnKnockPulse(midX, midY);
+} else {
+let idx = Math.floor(Math.random() * fields.length);
+if (idx === genLastHandpanIdx) {
+idx = (idx + 1 + Math.floor(Math.random() * 3)) % fields.length;
+}
+genLastHandpanIdx = idx;
+const tf = fields[idx];
+playHandpanNote(tf.freq, 0.78 + Math.random() * 0.18);
+spawnToneFieldPulse(tf);
+if (Math.random() < 0.34) { const partnerIdx = (idx + 2) % fields.length; const partner = fields[partnerIdx]; const subId = setTimeout(() => { if (!isGenPlaying) return; playHandpanNote(partner.freq, 0.65); spawnToneFieldPulse(partner); }, 460 + Math.random() * 240); genTimers.push(subId); } }
+}
+scheduleGenHandpan();
+}, delayMs);
+genTimers.push(tId);
+}
+function scheduleGenBowls() {
+if (!isGenPlaying) return;
+const rate = genBowlsRate;
+const delayMs = rate <= 0.005
+? 1200
+: (2400 + (1 - rate) * 6000) * (0.8 + Math.random() * 0.45);
+const tId = setTimeout(() => {
+if (!isGenPlaying) return;
+if (genBowlsRate > 0.005) {
+const preset = PRESETS[currentPresetKey];
+const eligibleBowls = preset.bowls.filter(
+b => !/^B(\d|$)/i.test(b.label.trim())
+);
+const pool = eligibleBowls.length > 0 ? eligibleBowls : preset.bowls;
+let candidates = pool.filter(b => b.id !== genLastBowlId);
+if (candidates.length === 0) candidates = pool;
+const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+genLastBowlId = chosen.id;
+const holdMs = 2400 + Math.random() * 1700; startBowlHold(chosen); const relId = setTimeout(() => { releaseBowlHold(chosen.id, false); }, holdMs); genTimers.push(relId);
+}
+scheduleGenBowls();
+}, delayMs);
+genTimers.push(tId);
+}
+function scheduleGenChime() {
+if (!isGenPlaying) return;
+const rate = genChimeRate;
+const delayMs = rate <= 0.005
+? 1400
+: (4200 + (1 - rate) * 14500) * (0.8 + Math.random() * 0.45);
+const tId = setTimeout(() => {
+if (!isGenPlaying) return;
+if (genChimeRate > 0.005) {
+const bars = Array.from(document.querySelectorAll(".chime-bar"));
+if (bars.length > 0) {
+const sweepCount = 3 + Math.floor(Math.random() * 3);
+const ascending = Math.random() > 0.5;
+const startIdx = ascending
+? Math.floor(Math.random() * (bars.length - sweepCount))
+: sweepCount - 1 + Math.floor(Math.random() * (bars.length - sweepCount));
+for (let s = 0; s < sweepCount; s++) { const barIdx = ascending ? startIdx + s : startIdx - s; const barEl = bars[barIdx]; if (barEl) { const yPos = -124 + barIdx * 31; const stepTimer = setTimeout(() => { if (!isGenPlaying) return; triggerChimeBar(barIdx, barEl, yPos); }, s * 155); genTimers.push(stepTimer); } } }
+}
+scheduleGenChime();
+}, delayMs);
+genTimers.push(tId);
+}
+function toggleGenerativeFlow() {
+initAudio();
+isGenPlaying = !isGenPlaying;
+const btn = document.getElementById("gen-play-btn");
+const icon = document.getElementById("gen-play-icon");
+const text = document.getElementById("gen-play-text");
+if (isGenPlaying) {
+btn.classList.add("is-playing");
+btn.setAttribute("aria-pressed", "true");
+icon.textContent = "■";
+text.textContent = "Stop Flow";
+const preset = PRESETS[currentPresetKey];
+const eligibleBowls = preset.bowls.filter(b => !/^B(\d|$)/i.test(b.label.trim()));
+if (eligibleBowls.length > 0 && genBowlsRate > 0.005) {
+const firstBowl = eligibleBowls [0];
+genLastBowlId = firstBowl.id;
+startBowlHold(firstBowl);
+const relId = setTimeout(() => releaseBowlHold(firstBowl.id, false), 2800);
+genTimers.push(relId);
+}
+scheduleGenHandpan();
+scheduleGenBowls();
+scheduleGenChime();
+} else {
+btn.classList.remove("is-playing");
+btn.setAttribute("aria-pressed", "false");
+icon.textContent = "▶";
+text.textContent = "Play Flow";
+clearGenTimers();
+Array.from(activeBowls.keys()).forEach(id => releaseBowlHold(id, false));
+}
+}
+// =========================================================
+// 3. SVG VISUAL RENDERING & INTERACTIONS
+// =========================================================
+const svgNS = "w3.org";
+const stageSvg = document.getElementById("stage-svg");
+const rippleLayer = document.getElementById("ripple-layer");
+const chimeBarsContainer = document.getElementById("chime-bars-container");
+const chimeFxLayer = document.getElementById("chime-fx-layer");
+const bowlsLayer = document.getElementById("bowls-layer");
+const toneFieldsContainer = document.getElementById("tone-fields-container");
+const handpanFxLayer = document.getElementById("handpan-fx-layer");
+const shoulderDots = document.getElementById("shoulder-dots");
+let isSwipingChimes = false;
+let lastStruckBarIndex = -1;
+function renderShoulderDots() {
+shoulderDots.innerHTML = "";
+const count = 24;
+const radius = 78;
+for (let i = 0; i < count; i++) {
+const angle = (i / count) * Math.PI * 2;
+const dot = document.createElementNS(svgNS, "circle");
+dot.setAttribute("cx", (Math.cos(angle) * radius).toFixed(1));
+dot.setAttribute("cy", (Math.sin(angle) * radius).toFixed(1));
+dot.setAttribute("r", "4.2");
+dot.setAttribute("fill", "rgba(245, 226, 184, 0.26)");
+dot.setAttribute("stroke", "rgba(85, 62, 28, 0.25)");
+dot.setAttribute("stroke-width", "0.8");
+shoulderDots.appendChild(dot);
+}
+}
+function spawnBlueRipple(cx, cy) {
+const ring = document.createElementNS(svgNS, "circle");
+ring.setAttribute("cx", cx);
+ring.setAttribute("cy", cy);
+ring.setAttribute("r", "20");
+ring.setAttribute("class", "blue-ripple");
+rippleLayer.appendChild(ring);
+setTimeout(() => ring.remove(), 2500);
+}
+function spawnToneFieldPulse(tf) {
+const g = document.createElementNS(svgNS, "g");
+g.setAttribute("transform", translate(${tf.x}, ${tf.y}) rotate(${tf.rot}));
+const el = document.createElementNS(svgNS, "ellipse");
+el.setAttribute("cx", "0");
+el.setAttribute("cy", "0");
+el.setAttribute("rx", tf.rx + 3);
+el.setAttribute("ry", tf.ry + 3);
+el.setAttribute("class", "handpan-ripple");
+g.appendChild(el);
+handpanFxLayer.appendChild(g);
+setTimeout(() => g.remove(), 900);
+}
+function spawnKnockPulse(x, y) {
+const c = document.createElementNS(svgNS, "circle");
+c.setAttribute("cx", x);
+c.setAttribute("cy", y);
+c.setAttribute("r", "4");
+c.setAttribute("class", "knock-ripple");
+handpanFxLayer.appendChild(c);
+setTimeout(() => c.remove(), 500);
+}
+function spawnChimeSparkle(x, y) {
+const c = document.createElementNS(svgNS, "circle");
+c.setAttribute("cx", x);
+c.setAttribute("cy", y);
+c.setAttribute("r", "4");
+c.setAttribute("class", "chime-sparkle");
+chimeFxLayer.appendChild(c);
+setTimeout(() => c.remove(), 950);
+}
+function triggerChimeBar(idx, barEl, yPos) {
+const preset = PRESETS[currentPresetKey];
+const freq = preset.chimeFreqs[idx];
+playChimeBar(freq);
+spawnChimeSparkle(0, yPos);
+barEl.classList.remove("is-struck");
+void barEl.offsetWidth;
+barEl.classList.add("is-struck");
+}
+function renderPreset(presetKey) {
+const preset = PRESETS[presetKey];
+chimeBarsContainer.innerHTML = "";
+const barCount = 9;
+const startY = -124;
+const stepY = 31;
+const maxHalfW = 84;
+const minHalfW = 42;
+for (let i = 0; i < barCount; i++) {
+const t = i / (barCount - 1);
+const halfW = maxHalfW - t * (maxHalfW - minHalfW);
+const y = startY + i * stepY;
+const barGroup = document.createElementNS(svgNS, "g");
+barGroup.setAttribute("class", "chime-bar");
+barGroup.setAttribute("data-bar-idx", i);
+const hitZone = document.createElementNS(svgNS, "rect");
+hitZone.setAttribute("x", -halfW - 10);
+hitZone.setAttribute("y", y - 13);
+hitZone.setAttribute("width", (halfW + 10) * 2);
+hitZone.setAttribute("height", 26);
+hitZone.setAttribute("fill", "transparent");
+barGroup.appendChild(hitZone);
+const tube = document.createElementNS(svgNS, "rect");
+tube.setAttribute("x", -halfW);
+tube.setAttribute("y", y - 5.5);
+tube.setAttribute("width", halfW * 2);
+tube.setAttribute("height", 11);
+tube.setAttribute("rx", "4");
+tube.setAttribute("fill", "url(#goldTubeGrad)");
+tube.setAttribute("stroke", "#966508");
+tube.setAttribute("stroke-width", "0.9");
+barGroup.appendChild(tube);
+[-halfW + 2.5, halfW - 2.5].forEach(endX => {
+const cap = document.createElementNS(svgNS, "ellipse");
+cap.setAttribute("cx", endX);
+cap.setAttribute("cy", y);
+cap.setAttribute("rx", "2.2");
+cap.setAttribute("ry", "4.8");
+cap.setAttribute("fill", "#5c3c04");
+barGroup.appendChild(cap);
+});
+barGroup.addEventListener("pointerdown", (e) => {
+e.preventDefault();
+e.stopPropagation();
+isSwipingChimes = true;
+lastStruckBarIndex = i;
+triggerChimeBar(i, barGroup, y);
+});
+barGroup.addEventListener("pointerenter", () => {
+if (isSwipingChimes && lastStruckBarIndex !== i) {
+lastStruckBarIndex = i;
+triggerChimeBar(i, barGroup, y);
+}
+});
+chimeBarsContainer.appendChild(barGroup);
+}
+bowlsLayer.innerHTML = "";
+preset.bowls.forEach(bowl => {
+const g = document.createElementNS(svgNS, "g");
+g.setAttribute("class", "bowl-group");
+g.setAttribute("data-bowl-id", bowl.id);
+const w = bowl.width;
+const h = bowl.height;
+const hw = w / 2;
+const hh = h / 2;
+const rimRy = w * 0.145;
+const shadow = document.createElementNS(svgNS, "ellipse");
+shadow.setAttribute("cx", bowl.cx);
+shadow.setAttribute("cy", bowl.cy + hh + 5);
+shadow.setAttribute("rx", hw * 0.72);
+shadow.setAttribute("ry", 8.5);
+shadow.setAttribute("fill", "url(#floorShadow)");
+g.appendChild(shadow);
+const topY = bowl.cy - hh;
+const botY = bowl.cy + hh;
+const bodyPath = document.createElementNS(svgNS, "path");
+const d = [
+M ${bowl.cx - hw} ${topY},
+C ${bowl.cx - hw * 1.03} ${topY + h * 0.62}, ${bowl.cx - hw * 0.58} ${botY + 5}, ${bowl.cx} ${botY + 5},
+C ${bowl.cx + hw * 0.58} ${botY + 5}, ${bowl.cx + hw * 1.03} ${topY + h * 0.62}, ${bowl.cx + hw} ${topY},
+Z
+].join(" ");
+bodyPath.setAttribute("d", d);
+bodyPath.setAttribute("fill", "url(#bowlBodyGrad)");
+bodyPath.setAttribute("stroke", "#d1d7e0");
+bodyPath.setAttribute("stroke-width", "1.2");
+g.appendChild(bodyPath);
+const rimOuter = document.createElementNS(svgNS, "ellipse");
+rimOuter.setAttribute("cx", bowl.cx);
+rimOuter.setAttribute("cy", topY);
+rimOuter.setAttribute("rx", hw);
+rimOuter.setAttribute("ry", rimRy);
+rimOuter.setAttribute("fill", "url(#bowlInnerGrad)");
+rimOuter.setAttribute("stroke", "#ffffff");
+rimOuter.setAttribute("stroke-width", "2.4");
+g.appendChild(rimOuter);
+const rimInner = document.createElementNS(svgNS, "ellipse");
+rimInner.setAttribute("cx", bowl.cx);
+rimInner.setAttribute("cy", topY + 1.5);
+rimInner.setAttribute("rx", hw - 3.5);
+rimInner.setAttribute("ry", rimRy - 2);
+rimInner.setAttribute("fill", "none");
+rimInner.setAttribute("stroke", "rgba(180, 190, 205, 0.55)");
+rimInner.setAttribute("stroke-width", "1");
+g.appendChild(rimInner);
+const rimPerimeter = Math.PI * (3 * (hw + rimRy) - Math.sqrt((3 * hw + rimRy) * (hw + 3 * rimRy)));
+const rimArc = document.createElementNS(svgNS, "ellipse");
+rimArc.setAttribute("cx", bowl.cx);
+rimArc.setAttribute("cy", topY);
+rimArc.setAttribute("rx", hw);
+rimArc.setAttribute("ry", rimRy);
+rimArc.setAttribute("class", "bowl-rim-arc");
+rimArc.setAttribute("data-bowl-id", bowl.id);
+rimArc.setAttribute("data-perimeter", rimPerimeter.toFixed(2));
+rimArc.setAttribute("data-cx", bowl.cx);
+rimArc.setAttribute("data-topy", topY);
+rimArc.setAttribute("data-rx", hw);
+rimArc.setAttribute("data-ry", rimRy);
+rimArc.setAttribute("data-progress", "0");
+rimArc.setAttribute("stroke-dasharray", rimPerimeter.toFixed(2));
+rimArc.setAttribute("stroke-dashoffset", rimPerimeter.toFixed(2));
+rimArc.setAttribute("transform", rotate(-90 ${bowl.cx} ${topY}));
+rimArc.style.opacity = "0";
+g.appendChild(rimArc);
+const malletTip = document.createElementNS(svgNS, "circle");
+malletTip.setAttribute("cx", bowl.cx);
+malletTip.setAttribute("cy", topY - rimRy);
+malletTip.setAttribute("r", "3.4");
+malletTip.setAttribute("class", "bowl-mallet-tip");
+malletTip.setAttribute("data-bowl-id", bowl.id);
+g.appendChild(malletTip);
+const text = document.createElementNS(svgNS, "text");
+text.setAttribute("x", bowl.cx);
+text.setAttribute("y", bowl.cy + 3);
+text.setAttribute("class", "bowl-label");
+text.textContent = bowl.label;
+g.appendChild(text);
+const onDown = (e) => {
+e.preventDefault();
+e.stopPropagation();
+g.classList.add("is-held");
+startBowlHold(bowl);
+};
+const onUp = () => {
+if (g.classList.contains("is-held")) {
+g.classList.remove("is-held");
+releaseBowlHold(bowl.id, false);
+}
+};
+g.addEventListener("pointerdown", onDown);
+g.addEventListener("pointerup", onUp);
+g.addEventListener("pointerleave", onUp);
+g.addEventListener("pointercancel", onUp);
+bowlsLayer.appendChild(g);
+});
+toneFieldsContainer.innerHTML = "";
+preset.handpan.forEach(tf => {
+const g = document.createElementNS(svgNS, "g");
+g.setAttribute("class", "tone-field");
+g.setAttribute("transform", translate(${tf.x}, ${tf.y}) rotate(${tf.rot}));
+const groove = document.createElementNS(svgNS, "ellipse");
+groove.setAttribute("cx", "0");
+groove.setAttribute("cy", "0");
+groove.setAttribute("rx", tf.rx + 3.5);
+groove.setAttribute("ry", tf.ry + 3.5);
+groove.setAttribute("fill", "rgba(58, 42, 19, 0.32)");
+g.appendChild(groove);
+const oval = document.createElementNS(svgNS, "ellipse");
+oval.setAttribute("cx", "0");
+oval.setAttribute("cy", "0");
+oval.setAttribute("rx", tf.rx);
+oval.setAttribute("ry", tf.ry);
+oval.setAttribute("fill", "url(#toneFieldGrad)");
+oval.setAttribute("stroke", "#634924");
+oval.setAttribute("stroke-width", "1.4");
+g.appendChild(oval);
+const dimple = document.createElementNS(svgNS, "ellipse");
+dimple.setAttribute("cx", "0");
+dimple.setAttribute("cy", "0");
+dimple.setAttribute("rx", tf.dimpleRx);
+dimple.setAttribute("ry", tf.dimpleRy);
+dimple.setAttribute("fill", "url(#dimpleGrad)");
+dimple.setAttribute("stroke", "rgba(75, 54, 26, 0.45)");
+dimple.setAttribute("stroke-width", "1");
+g.appendChild(dimple);
+const label = document.createElementNS(svgNS, "text");
+label.setAttribute("x", "0");
+label.setAttribute("y", "0");
+label.setAttribute("transform", rotate(${-tf.rot}));
+label.setAttribute("class", "note-label");
+label.textContent = tf.label;
+g.appendChild(label);
+g.addEventListener("pointerdown", (e) => {
+e.preventDefault();
+e.stopPropagation();
+playHandpanNote(tf.freq);
+spawnToneFieldPulse(tf);
+});
+toneFieldsContainer.appendChild(g);
+});
+}
+// =========================================================
+// 4. UI EVENT LISTENERS & SLIDERS
+// =========================================================
+stageSvg.addEventListener("pointermove", (e) => {
+if (!isSwipingChimes) return;
+const el = document.elementFromPoint(e.clientX, e.clientY);
+const bar = el && el.closest && el.closest(".chime-bar");
+if (bar) {
+const idx = Number(bar.getAttribute("data-bar-idx"));
+if (!Number.isNaN(idx) && idx !== lastStruckBarIndex) {
+lastStruckBarIndex = idx;
+const yPos = -124 + idx * 31;
+triggerChimeBar(idx, bar, yPos);
+}
+}
+});
+const handpanBody = document.getElementById("handpan-body");
+handpanBody.addEventListener("pointerdown", (e) => {
+e.preventDefault();
+const pt = stageSvg.createSVGPoint();
+pt.x = e.clientX;
+pt.y = e.clientY;
+const svgPt = pt.matrixTransform(stageSvg.getScreenCTM().inverse());
+const localX = svgPt.x - 505;
+const localY = svgPt.y - 280;
+playShellKnock(localX, localY);
+spawnKnockPulse(localX, localY);
+});
+window.addEventListener("pointerup", () => {
+isSwipingChimes = false;
+lastStruckBarIndex = -1;
+document.querySelectorAll(".bowl-group.is-held").forEach(el => {
+el.classList.remove("is-held");
+releaseBowlHold(el.getAttribute("data-bowl-id"), false);
+});
+});
+document.getElementById("gen-play-btn").addEventListener("click", toggleGenerativeFlow);
+const genHandpanSlider = document.getElementById("gen-handpan-slider");
+const genHandpanDisplay = document.getElementById("gen-handpan-display");
+genHandpanSlider.addEventListener("input", (e) => {
+const val = Number(e.target.value);
+genHandpanRate = val / 100;
+genHandpanDisplay.textContent = ${val}%;
+});
+const genBowlsSlider = document.getElementById("gen-bowls-slider");
+const genBowlsDisplay = document.getElementById("gen-bowls-display");
+genBowlsSlider.addEventListener("input", (e) => {
+const val = Number(e.target.value);
+genBowlsRate = val / 100;
+genBowlsDisplay.textContent = ${val}%;
+});
+const genChimeSlider = document.getElementById("gen-chime-slider");
+const genChimeDisplay = document.getElementById("gen-chime-display");
+genChimeSlider.addEventListener("input", (e) => {
+const val = Number(e.target.value);
+genChimeRate = val / 100;
+genChimeDisplay.textContent = ${val}%;
+});
+const presetSelect = document.getElementById("preset-select");
+presetSelect.addEventListener("change", (e) => {
+currentPresetKey = e.target.value;
+renderPreset(currentPresetKey);
+if (document.getElementById("drone-toggle").checked) {
+toggleDrone(true);
+}
+});
+const reverbSlider = document.getElementById("reverb-slider");
+const reverbDisplay = document.getElementById("reverb-display");
+reverbSlider.addEventListener("input", (e) => {
+const val = Number(e.target.value);
+reverbAmount = val / 100;
+reverbDisplay.textContent = ${val}%;
+if (wetBus && audioCtx) {
+wetBus.gain.setTargetAtTime(reverbAmount * 1.15, audioCtx.currentTime, 0.05);
+}
+});
+const droneToggle = document.getElementById("drone-toggle");
+const droneSlider = document.getElementById("drone-slider");
+const droneDisplay = document.getElementById("drone-display");
+droneToggle.addEventListener("change", (e) => {
+toggleDrone(e.target.checked);
+});
+droneSlider.addEventListener("input", (e) => {
+const val = Number(e.target.value);
+droneVolume = val / 100;
+droneDisplay.textContent = ${val}%;
+if (droneNodes && audioCtx) {
+droneNodes.gain.gain.setTargetAtTime(droneVolume * 0.26, audioCtx.currentTime, 0.05);
+}
+});
+const rainToggle = document.getElementById("rain-toggle");
+const rainSlider = document.getElementById("rain-slider");
+const rainDisplay = document.getElementById("rain-display");
+rainToggle.addEventListener("change", (e) => {
+toggleRain(e.target.checked);
+});
+rainSlider.addEventListener("input", (e) => {
+const val = Number(e.target.value);
+rainVolume = val / 100;
+rainDisplay.textContent = ${val}%;
+if (rainNodes && audioCtx) {
+rainNodes.gain.gain.setTargetAtTime(rainVolume * 0.42, audioCtx.currentTime, 0.05);
+}
+});
+const birdsToggle = document.getElementById("birds-toggle");
+const birdsSlider = document.getElementById("birds-slider");
+const birdsDisplay = document.getElementById("birds-display");
+birdsToggle.addEventListener("change", (e) => {
+toggleBirds(e.target.checked);
+});
+birdsSlider.addEventListener("input", (e) => {
+const val = Number(e.target.value);
+birdsVolume = val / 100;
+birdsDisplay.textContent = ${val}%;
+if (birdsState && audioCtx) {
+birdsState.gain.gain.setTargetAtTime(birdsVolume * 0.55, audioCtx.currentTime, 0.05);
+}
+});
+renderShoulderDots(); renderPreset(currentPresetKey); })(); ```
