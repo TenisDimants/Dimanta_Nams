@@ -1542,7 +1542,7 @@ Array.from(activeBowls.keys()).forEach(id => releaseBowlHold(id, false));
 // =========================================================
 // 3. SVG VISUAL RENDERING & INTERACTIONS
 // =========================================================
-const svgNS = "w3.org";
+const svgNS = "http://www.w3.org/2000/svg";
 const stageSvg = document.getElementById("stage-svg");
 const rippleLayer = document.getElementById("ripple-layer");
 const chimeBarsContainer = document.getElementById("chime-bars-container");
@@ -1580,7 +1580,7 @@ setTimeout(() => ring.remove(), 2500);
 }
 function spawnToneFieldPulse(tf) {
 const g = document.createElementNS(svgNS, "g");
-g.setAttribute("transform", translate(${tf.x}, ${tf.y}) rotate(${tf.rot}));
+g.setAttribute("transform", `translate(${tf.x}, ${tf.y}) rotate(${tf.rot})`);
 const el = document.createElementNS(svgNS, "ellipse");
 el.setAttribute("cx", "0");
 el.setAttribute("cy", "0");
@@ -1695,10 +1695,10 @@ const topY = bowl.cy - hh;
 const botY = bowl.cy + hh;
 const bodyPath = document.createElementNS(svgNS, "path");
 const d = [
-M ${bowl.cx - hw} ${topY},
-C ${bowl.cx - hw * 1.03} ${topY + h * 0.62}, ${bowl.cx - hw * 0.58} ${botY + 5}, ${bowl.cx} ${botY + 5},
-C ${bowl.cx + hw * 0.58} ${botY + 5}, ${bowl.cx + hw * 1.03} ${topY + h * 0.62}, ${bowl.cx + hw} ${topY},
-Z
+`M ${bowl.cx - hw} ${topY}`,
+`C ${bowl.cx - hw * 1.03} ${topY + h * 0.62}, ${bowl.cx - hw * 0.58} ${botY + 5}, ${bowl.cx} ${botY + 5}`,
+`C ${bowl.cx + hw * 0.58} ${botY + 5}, ${bowl.cx + hw * 1.03} ${topY + h * 0.62}, ${bowl.cx + hw} ${topY}`,
+`Z`
 ].join(" ");
 bodyPath.setAttribute("d", d);
 bodyPath.setAttribute("fill", "url(#bowlBodyGrad)");
@@ -1739,7 +1739,7 @@ rimArc.setAttribute("data-ry", rimRy);
 rimArc.setAttribute("data-progress", "0");
 rimArc.setAttribute("stroke-dasharray", rimPerimeter.toFixed(2));
 rimArc.setAttribute("stroke-dashoffset", rimPerimeter.toFixed(2));
-rimArc.setAttribute("transform", rotate(-90 ${bowl.cx} ${topY}));
+rimArc.setAttribute("transform", `rotate(-90 ${bowl.cx} ${topY})`);
 rimArc.style.opacity = "0";
 g.appendChild(rimArc);
 const malletTip = document.createElementNS(svgNS, "circle");
@@ -1777,7 +1777,7 @@ toneFieldsContainer.innerHTML = "";
 preset.handpan.forEach(tf => {
 const g = document.createElementNS(svgNS, "g");
 g.setAttribute("class", "tone-field");
-g.setAttribute("transform", translate(${tf.x}, ${tf.y}) rotate(${tf.rot}));
+g.setAttribute("transform", `translate(${tf.x}, ${tf.y}) rotate(${tf.rot})`);
 const groove = document.createElementNS(svgNS, "ellipse");
 groove.setAttribute("cx", "0");
 groove.setAttribute("cy", "0");
@@ -1806,7 +1806,7 @@ g.appendChild(dimple);
 const label = document.createElementNS(svgNS, "text");
 label.setAttribute("x", "0");
 label.setAttribute("y", "0");
-label.setAttribute("transform", rotate(${-tf.rot}));
+label.setAttribute("transform", `rotate(${-tf.rot})`);
 label.setAttribute("class", "note-label");
 label.textContent = tf.label;
 g.appendChild(label);
@@ -1861,21 +1861,21 @@ const genHandpanDisplay = document.getElementById("gen-handpan-display");
 genHandpanSlider.addEventListener("input", (e) => {
 const val = Number(e.target.value);
 genHandpanRate = val / 100;
-genHandpanDisplay.textContent = ${val}%;
+genHandpanDisplay.textContent = `${val}%`;
 });
 const genBowlsSlider = document.getElementById("gen-bowls-slider");
 const genBowlsDisplay = document.getElementById("gen-bowls-display");
 genBowlsSlider.addEventListener("input", (e) => {
 const val = Number(e.target.value);
 genBowlsRate = val / 100;
-genBowlsDisplay.textContent = ${val}%;
+genBowlsDisplay.textContent = `${val}%`;
 });
 const genChimeSlider = document.getElementById("gen-chime-slider");
 const genChimeDisplay = document.getElementById("gen-chime-display");
 genChimeSlider.addEventListener("input", (e) => {
 const val = Number(e.target.value);
 genChimeRate = val / 100;
-genChimeDisplay.textContent = ${val}%;
+genChimeDisplay.textContent = `${val}%`;
 });
 const presetSelect = document.getElementById("preset-select");
 presetSelect.addEventListener("change", (e) => {
@@ -1890,7 +1890,7 @@ const reverbDisplay = document.getElementById("reverb-display");
 reverbSlider.addEventListener("input", (e) => {
 const val = Number(e.target.value);
 reverbAmount = val / 100;
-reverbDisplay.textContent = ${val}%;
+reverbDisplay.textContent = `${val}%`;
 if (wetBus && audioCtx) {
 wetBus.gain.setTargetAtTime(reverbAmount * 1.15, audioCtx.currentTime, 0.05);
 }
@@ -1904,7 +1904,7 @@ toggleDrone(e.target.checked);
 droneSlider.addEventListener("input", (e) => {
 const val = Number(e.target.value);
 droneVolume = val / 100;
-droneDisplay.textContent = ${val}%;
+droneDisplay.textContent = `${val}%`;
 if (droneNodes && audioCtx) {
 droneNodes.gain.gain.setTargetAtTime(droneVolume * 0.26, audioCtx.currentTime, 0.05);
 }
@@ -1918,7 +1918,7 @@ toggleRain(e.target.checked);
 rainSlider.addEventListener("input", (e) => {
 const val = Number(e.target.value);
 rainVolume = val / 100;
-rainDisplay.textContent = ${val}%;
+rainDisplay.textContent = `${val}%`;
 if (rainNodes && audioCtx) {
 rainNodes.gain.gain.setTargetAtTime(rainVolume * 0.42, audioCtx.currentTime, 0.05);
 }
@@ -1932,9 +1932,12 @@ toggleBirds(e.target.checked);
 birdsSlider.addEventListener("input", (e) => {
 const val = Number(e.target.value);
 birdsVolume = val / 100;
-birdsDisplay.textContent = ${val}%;
+birdsDisplay.textContent = `${val}%`;
 if (birdsState && audioCtx) {
 birdsState.gain.gain.setTargetAtTime(birdsVolume * 0.55, audioCtx.currentTime, 0.05);
 }
 });
-renderShoulderDots(); renderPreset(currentPresetKey); })(); ```
+renderShoulderDots(); renderPreset(currentPresetKey); })();
+  </script>
+</body>
+</html>
