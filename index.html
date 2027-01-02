@@ -565,10 +565,10 @@
     <!-- Bottom Row: Scale Preset, Reverb & Ambient Soundscapes -->
     <div class="control-row">
       <div class="control-group">
-        <label class="control-label" for="preset-select">Scale preset</label>
+        <label class="control-label" for="preset-select">Scale</label>
         <select id="preset-select">
           <option value="chakra432" selected>432hz Chakra</option>
-          <option value="ravMoon">F Minor Pentatonic (RAV Moon Ariumi)</option>
+          <option value="ravMoon">F Minor Pentatonic</option>
           <option value="lydian">C Lydian Dream</option>
           <option value="solfeggio">Solfeggio Sacred</option>
         </select>
@@ -708,7 +708,7 @@
           ])
         },
         ravMoon: {
-          name: "F Minor Pentatonic (RAV Moon Ariumi)",
+          name: "F Minor Pentatonic",
           droneFreqs: [87.31, 130.81, 174.61],
           handpan: buildHandpanFields([
             "F3",  174.61,
@@ -1089,10 +1089,6 @@
         }
 
         const perimeter = Number(arc.getAttribute("data-perimeter"));
-        const cx = Number(arc.getAttribute("data-cx"));
-        const topY = Number(arc.getAttribute("data-topy"));
-        const rx = Number(arc.getAttribute("data-rx"));
-        const ry = Number(arc.getAttribute("data-ry"));
 
         let currentProgress = Number(arc.getAttribute("data-progress") || 0);
         let lastTime = performance.now();
@@ -1114,11 +1110,9 @@
           arc.setAttribute("stroke-dashoffset", dashOffset.toFixed(2));
           arc.style.opacity = currentProgress > 0.005 ? "1" : "0";
 
-          const angle = -Math.PI / 2 + currentProgress * Math.PI * 2;
-          const tipX = cx + rx * Math.cos(angle);
-          const tipY = topY + ry * Math.sin(angle);
-          tip.setAttribute("cx", tipX.toFixed(2));
-          tip.setAttribute("cy", tipY.toFixed(2));
+          const tipPoint = arc.getPointAtLength(perimeter * currentProgress);
+          tip.setAttribute("cx", tipPoint.x.toFixed(2));
+          tip.setAttribute("cy", tipPoint.y.toFixed(2));
 
           if ((isCharging && currentProgress < 1) || (!isCharging && currentProgress > 0)) {
             bowlRimAnimations.set(bowlId, requestAnimationFrame(step));
@@ -1723,23 +1717,21 @@ rimInner.setAttribute("fill", "none");
 rimInner.setAttribute("stroke", "rgba(180, 190, 205, 0.55)");
 rimInner.setAttribute("stroke-width", "1");
 g.appendChild(rimInner);
-const rimPerimeter = Math.PI * (3 * (hw + rimRy) - Math.sqrt((3 * hw + rimRy) * (hw + 3 * rimRy)));
-const rimArc = document.createElementNS(svgNS, "ellipse");
-rimArc.setAttribute("cx", bowl.cx);
-rimArc.setAttribute("cy", topY);
-rimArc.setAttribute("rx", hw);
-rimArc.setAttribute("ry", rimRy);
+const rimArc = document.createElementNS(svgNS, "path");
+rimArc.setAttribute("d", [
+  `M ${bowl.cx} ${topY - rimRy}`,
+  `A ${hw} ${rimRy} 0 0 1 ${bowl.cx + hw} ${topY}`,
+  `A ${hw} ${rimRy} 0 0 1 ${bowl.cx} ${topY + rimRy}`,
+  `A ${hw} ${rimRy} 0 0 1 ${bowl.cx - hw} ${topY}`,
+  `A ${hw} ${rimRy} 0 0 1 ${bowl.cx} ${topY - rimRy}`
+].join(" "));
+const rimPerimeter = rimArc.getTotalLength();
 rimArc.setAttribute("class", "bowl-rim-arc");
 rimArc.setAttribute("data-bowl-id", bowl.id);
 rimArc.setAttribute("data-perimeter", rimPerimeter.toFixed(2));
-rimArc.setAttribute("data-cx", bowl.cx);
-rimArc.setAttribute("data-topy", topY);
-rimArc.setAttribute("data-rx", hw);
-rimArc.setAttribute("data-ry", rimRy);
 rimArc.setAttribute("data-progress", "0");
 rimArc.setAttribute("stroke-dasharray", rimPerimeter.toFixed(2));
 rimArc.setAttribute("stroke-dashoffset", rimPerimeter.toFixed(2));
-rimArc.setAttribute("transform", `rotate(-90 ${bowl.cx} ${topY})`);
 rimArc.style.opacity = "0";
 g.appendChild(rimArc);
 const malletTip = document.createElementNS(svgNS, "circle");
