@@ -1,5 +1,5 @@
 const CACHE_NAME = "sound-bath-studio-v1";
-const ASSETS = ["./studio.html", "./manifest.json"];
+const ASSETS = ["./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
