@@ -2,7 +2,7 @@
   "name": "Meditative Sound Bath Studio",
   "short_name": "Sound Bath",
   "description": "Interactive 432Hz Handpan, 7 Chakra Crystal Singing Bowls & Meditation Chime Studio",
-  "start_url": "./studio.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
